@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Medicine Dispensary Stock — GramDoc{% endblock %}
+
+{% block content %}
+<!-- Inventory Header -->
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: var(--space-xl);">
+    <div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; background: var(--primary-light); padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid var(--primary-border);">
+                💊 Dispensary Inventory
+            </span>
+            <span style="font-size: 0.84rem; color: var(--text-muted);">&bull; Total Catalogued: <strong>{{ medicines|length }}</strong> items</span>
+        </div>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.025em;">
+            Medicine Dispensary Stock
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 2px;">
+            Track clinic pharmaceuticals, minimum safety thresholds, and 1-click batch restock / dispense operations.
+        </p>
+    </div>
+    <a href="{{ url_for('inventory.add_medicine') }}" class="btn btn-primary">
+        <span>➕</span>
+        <span>Add New Medicine</span>
+    </a>
+</div>
+
+<!-- Low Stock Warning Banner -->
+{% if low_stock_items %}
+    <div style="background-color: var(--warning-light); border: 1.5px solid var(--warning-border); border-left: 5px solid var(--warning); border-radius: var(--radius-md); padding: 18px 20px; margin-bottom: var(--space-xl); box-shadow: var(--shadow-sm);">
+        <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.1rem; color: #b45309;">
+            <span>⚠️</span>
+            <span>LOW STOCK WARNING: {{ low_stock_items|length }} Medicine(s) Require Replenishment!</span>
+        </div>
+        <p style="font-size: 0.9rem; color: #78350f; margin-top: 4px;">
+            The following essential medicines have fallen to or below their clinical safety thresholds. Please issue a replenishment order:
+        </p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+            {% for item in low_stock_items %}
+                <span style="background: #ffffff; border: 1.5px solid var(--warning-border); padding: 6px 12px; border-radius: var(--radius-sm); font-size: 0.86rem; font-weight: 700; color: #b45309; display: inline-flex; align-items: center; gap: 6px;">
+                    <span>💊</span>
+                    <span><strong>{{ item.name }}</strong>: only <strong>{{ item.quantity }} {{ item.unit }}</strong> left (Min: {{ item.min_threshold }})</span>
+                </span>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+<!-- Inventory Table Card -->
+{% if medicines %}
+    <div class="card" style="padding: 0; overflow: hidden; margin-bottom: var(--space-xl);">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 28%;">Medicine Name</th>
+                        <th style="width: 15%;">Category</th>
+                        <th style="width: 14%;">In Stock</th>
+                        <th style="width: 13%;">Status</th>
+                        <th style="width: 18%;">Quick Restock / Dispense</th>
+                        <th style="width: 12%; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for med in medicines %}
+                        <tr style="{{ 'background: #fffbeb;' if med.is_low_stock() else '' }}">
+                            <td style="font-weight: 700; color: var(--text-main);">
+                                <div style="font-size: 1rem;">{{ med.name }}</div>
+                                <div style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted); margin-top: 2px;">
+                                    Unit: {{ med.unit }} &bull; Min Safety: {{ med.min_threshold }}
+                                </div>
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.9rem;">
+                                {{ med.category }}
+                            </td>
+                            <td>
+                                <span style="font-size: 1.25rem; font-weight: 800; color: {{ 'var(--danger)' if med.quantity == 0 else ('var(--warning)' if med.is_low_stock() else 'var(--primary)') }};">
+                                    {{ med.quantity }}
+                                </span>
+                                <span style="font-size: 0.82rem; font-weight: 500; color: var(--text-muted); margin-left: 2px;">{{ med.unit }}</span>
+                            </td>
+                            <td>
+                                {% if med.quantity == 0 %}
+                                    <span class="badge badge-danger">
+                                        <span>⛔</span>
+                                        <span>Out of Stock</span>
+                                    </span>
+                                {% elif med.is_low_stock() %}
+                                    <span class="badge badge-warning">
+                                        <span>⚠️</span>
+                                        <span>Low Stock</span>
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-success">
+                                        <span>✅</span>
+                                        <span>In Stock</span>
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">
+                                    <!-- +10 Restock -->
+                                    <form method="POST" action="{{ url_for('inventory.adjust_stock', medicine_id=med.id) }}" style="display: inline;">
+                                        <input type="hidden" name="delta" value="10">
+                                        <button type="submit" class="btn btn-secondary btn-sm" title="Restock +10 units" style="padding: 4px 8px; font-size: 0.78rem; font-weight: 700; min-height: 30px;">
+                                            +10
+                                        </button>
+                                    </form>
+                                    <!-- +50 Restock -->
+                                    <form method="POST" action="{{ url_for('inventory.adjust_stock', medicine_id=med.id) }}" style="display: inline;">
+                                        <input type="hidden" name="delta" value="50">
+                                        <button type="submit" class="btn btn-secondary btn-sm" title="Restock +50 units" style="padding: 4px 8px; font-size: 0.78rem; font-weight: 700; min-height: 30px;">
+                                            +50
+                                        </button>
+                                    </form>
+                                    <!-- -1 Dispense -->
+                                    <form method="POST" action="{{ url_for('inventory.adjust_stock', medicine_id=med.id) }}" style="display: inline;">
+                                        <input type="hidden" name="delta" value="-1">
+                                        <button type="submit" class="btn btn-secondary btn-sm" title="Dispense 1 unit" style="padding: 4px 8px; font-size: 0.78rem; font-weight: 700; min-height: 30px;" {{ 'disabled' if med.quantity == 0 else '' }}>
+                                            -1
+                                        </button>
+                                    </form>
+                                    <!-- -10 Dispense -->
+                                    <form method="POST" action="{{ url_for('inventory.adjust_stock', medicine_id=med.id) }}" style="display: inline;">
+                                        <input type="hidden" name="delta" value="-10">
+                                        <button type="submit" class="btn btn-secondary btn-sm" title="Dispense 10 units" style="padding: 4px 8px; font-size: 0.78rem; font-weight: 700; min-height: 30px;" {{ 'disabled' if med.quantity < 10 else '' }}>
+                                            -10
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td style="text-align: right;">
+                                <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
+                                    <a href="{{ url_for('inventory.edit_medicine', medicine_id=med.id) }}" class="btn btn-secondary btn-sm" style="padding: 4px 10px; font-size: 0.8rem; min-height: 32px;" title="Edit details">
+                                        <span>✏️</span>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('inventory.delete_medicine', medicine_id=med.id) }}" onsubmit="return confirm('Remove {{ med.name }} from dispensary?');" style="display: inline;">
+                                        <button type="submit" class="btn btn-danger btn-sm" style="padding: 4px 8px; font-size: 0.8rem; min-height: 32px;" title="Delete medicine">
+                                            <span>🗑️</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="card" style="text-align: center; padding: 48px 24px;">
+        <div style="font-size: 3rem; margin-bottom: 12px; opacity: 0.6;">💊</div>
+        <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main);">No medicines catalogued yet</h3>
+        <p style="color: var(--text-muted); margin-top: 6px; max-width: 440px; margin-left: auto; margin-right: auto; font-size: 0.92rem;">
+            Add medicines like Paracetamol, Amoxicillin, ORS sachets, and vitamins to track dispensary supplies.
+        </p>
+        <div style="margin-top: 20px;">
+            <a href="{{ url_for('inventory.add_medicine') }}" class="btn btn-primary">
+                <span>➕ Add First Medicine</span>
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

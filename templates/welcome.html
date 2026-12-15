@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>GramDoc — Rural Doctor Operating System (ग्रामीण डॉक्टर)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="welcome-page-body unboxed-theme">
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- 1. STETHOSCOPE FALL & GROUND IMPACT OPENING ANIMATION STAGE                -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="steth-intro-stage" id="stethIntroStage" aria-label="Website Opening Animation">
+        <!-- Floating Skip Button -->
+        <button type="button" class="steth-skip-btn" id="stethSkipBtn" title="Skip opening animation">
+            <span>Skip Intro</span>
+            <span>➔</span>
+        </button>
+
+        <!-- Stethoscope Drop Container -->
+        <div class="steth-actor-container" id="stethActorContainer">
+            <!-- Realistic Stethoscope SVG -->
+            <svg class="steth-svg" id="stethSvg" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <!-- Metallic Chrome Gradient -->
+                    <linearGradient id="stethChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="35%" stop-color="#e2e8f0"/>
+                        <stop offset="70%" stop-color="#94a3b8"/>
+                        <stop offset="100%" stop-color="#475569"/>
+                    </linearGradient>
+                    <!-- Medical Teal Tubing Gradient -->
+                    <linearGradient id="stethTube" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#2dd4bf"/>
+                        <stop offset="40%" stop-color="#0d9488"/>
+                        <stop offset="80%" stop-color="#064e3b"/>
+                        <stop offset="100%" stop-color="#022c22"/>
+                    </linearGradient>
+                    <!-- Brass / Titanium Rim -->
+                    <linearGradient id="stethGoldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#5eead4"/>
+                        <stop offset="50%" stop-color="#14b8a6"/>
+                        <stop offset="100%" stop-color="#0f766e"/>
+                    </linearGradient>
+                    <!-- Radial Diaphragm Glow -->
+                    <radialGradient id="diaphragmGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#5eead4" stop-opacity="0.9"/>
+                        <stop offset="60%" stop-color="#0d9488" stop-opacity="0.6"/>
+                        <stop offset="100%" stop-color="#042f2e" stop-opacity="1"/>
+                    </radialGradient>
+                    <!-- Chestpiece Drop Shadow -->
+                    <filter id="chestpieceGlow" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"/>
+                        <feMerge>
+                            <feMergeNode in="blur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Ear Tips (Soft Silicone) -->
+                <ellipse cx="140" cy="45" rx="10" ry="7" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+                <ellipse cx="270" cy="45" rx="10" ry="7" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+
+                <!-- Metallic Binaural Ear Tubes -->
+                <path d="M 140 45 Q 160 100 195 145" stroke="url(#stethChrome)" stroke-width="9" stroke-linecap="round" fill="none"/>
+                <path d="M 270 45 Q 250 100 215 145" stroke="url(#stethChrome)" stroke-width="9" stroke-linecap="round" fill="none"/>
+
+                <!-- Binaural Tension Spring Bridge -->
+                <path d="M 160 90 C 185 110 225 110 250 90" stroke="url(#stethChrome)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+
+                <!-- Y-Connector Junction -->
+                <path d="M 195 142 L 215 142 L 210 162 L 200 162 Z" fill="#334155" stroke="url(#stethChrome)" stroke-width="2"/>
+
+                <!-- Flexible Rubber Tubing (Natural Dropped Curve) -->
+                <path class="steth-tubing-curve"
+                      d="M 205 162 C 205 240 100 255 115 320 C 128 365 200 375 245 330 C 285 290 260 230 300 220 C 335 210 355 245 355 285"
+                      stroke="url(#stethTube)" stroke-width="13" stroke-linecap="round" fill="none"/>
+
+                <!-- Metallic Stem Connection -->
+                <rect x="348" y="280" width="14" height="24" rx="3" fill="url(#stethChrome)" stroke="#1e293b" stroke-width="1"/>
+
+                <!-- Chestpiece / Bell Assembly (Ground Contact Point) -->
+                <g class="steth-bell-group" id="stethBellGroup" filter="url(#chestpieceGlow)">
+                    <!-- Outer Metallic Heavy Ring -->
+                    <circle cx="355" cy="328" r="46" fill="url(#stethGoldRim)" stroke="url(#stethChrome)" stroke-width="6"/>
+                    <!-- Inner Non-Chill Ring -->
+                    <circle cx="355" cy="328" r="35" fill="url(#diaphragmGlow)" stroke="#2dd4bf" stroke-width="3"/>
+                    <!-- Center Diaphragm Node -->
+                    <circle cx="355" cy="328" r="20" fill="#0f766e" class="bell-center-core"/>
+                    <!-- Medical Cross Emblem -->
+                    <path d="M 351 316 h 8 v 24 h -8 z M 343 324 h 24 v 8 h -24 z" fill="#ffffff" opacity="0.95"/>
+                    <!-- Diaphragm Light Glint -->
+                    <ellipse cx="344" cy="318" rx="8" ry="4" fill="#ffffff" opacity="0.6" transform="rotate(-25 344 318)"/>
+                </g>
+            </svg>
+
+            <!-- Dynamic Ground Shadow -->
+            <div class="steth-ground-shadow" id="stethGroundShadow"></div>
+
+            <!-- Ground Impact Shockwave Pulse Rings -->
+            <div class="ground-shockwave shockwave-1" id="shockwave1"></div>
+            <div class="ground-shockwave shockwave-2" id="shockwave2"></div>
+
+            <!-- Neon ECG Heartbeat Trace on Ground Impact -->
+            <div class="steth-ecg-container" id="stethEcg">
+                <svg class="steth-ecg-svg" viewBox="0 0 600 80" preserveAspectRatio="none">
+                    <polyline class="steth-ecg-path"
+                              points="0,40 160,40 180,40 195,15 210,65 225,25 240,48 255,40 340,40 355,10 370,70 385,25 400,50 415,40 600,40"/>
+                </svg>
+            </div>
+
+            <!-- Impact Reveal Title -->
+            <div class="steth-impact-title" id="stethImpactTitle">
+                <span class="steth-impact-brand">GramDoc</span>
+                <span class="steth-impact-sub">ग्रामीण डॉक्टर &bull; Rural Health OS Activated</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- 2. TRANSPARENT BLENDED VIDEO BACKGROUND (SHOWS BOTH AT ONCE)               -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="transparent-video-stage" id="videoStage">
+        <video id="activeVideo" class="transparent-bg-video" autoplay muted loop playsinline>
+            <source src="{{ url_for('static', filename='bg_video.mp4') }}" type="video/mp4" id="primaryVideoSrc">
+        </video>
+        <!-- Deep Ambient Blend Layer -->
+        <div class="ambient-blend-overlay"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- 3. TOP NAVIGATION (CLEAN & MINIMALIST)                                     -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <header class="unboxed-nav">
+        <div class="unboxed-nav-left">
+            <a href="{{ url_for('main.welcome') }}" class="unboxed-logo">
+                <span class="unboxed-logo-icon">🩺</span>
+                <span class="unboxed-logo-title">GRAMDOC</span>
+            </a>
+            <span class="unboxed-tagline">ग्रामीण डॉक्टर &bull; HEALTH OS</span>
+        </div>
+
+        <div class="unboxed-nav-center">
+            <a href="#capabilities" class="unboxed-nav-link">CAPABILITIES</a>
+            <a href="#doctors" class="unboxed-nav-link">CLINICIANS</a>
+            <a href="#workflow" class="unboxed-nav-link">WORKFLOW</a>
+        </div>
+
+        <div class="unboxed-nav-right">
+            <!-- Replay Stethoscope Animation -->
+            <button type="button" class="unboxed-pill-btn" id="replayStethBtn" title="Replay Stethoscope Drop Animation">
+                <span>🩺 Replay Intro</span>
+            </button>
+
+            <!-- Audio Toggle -->
+            <button type="button" class="unboxed-pill-btn" id="audioToggleBtn" title="Toggle audio">
+                <span id="audioIcon">🔇</span>
+            </button>
+
+            <!-- Direct Sign In Link -->
+            <a href="{{ url_for('auth.login') }}" class="unboxed-cta-pill" id="navSignInBtn">
+                <span>SIGN IN</span>
+                <span>➔</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- 4. UNBOXED HERO SECTION (FREE-FLOATING EDITORIAL TYPOGRAPHY)               -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <section class="unboxed-hero">
+        <div class="unboxed-hero-content">
+
+            <!-- Floating Top Monospace Pill -->
+            <div class="unboxed-status-strip">
+                <span class="status-pulse-dot"></span>
+                <span>OFFLINE-FIRST CLINICAL NODE &bull; 0ms CLOUD LATENCY &bull; SQLITE SECURE</span>
+            </div>
+
+            <!-- Massive Modernist Headline (No Box!) -->
+            <h1 class="unboxed-giant-title">
+                RURAL CARE<br>
+                <span class="unboxed-title-highlight">OPERATING SYSTEM</span>
+            </h1>
+
+            <!-- Punchy One-Line Mission Statement -->
+            <p class="unboxed-punchy-sub">
+                Transforming Primary Health Centers, rural dispensaries, and village doctors with instant OPD triage, automated prescriptions, and lifesaving hospital transfers.
+            </p>
+
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <!-- ANIMATED PLAY BUTTON (LAUNCHES PORTAL TRANSITION)                  -->
+            <!-- ══════════════════════════════════════════════════════════════════ -->
+            <div class="unboxed-play-wrap" id="playWrap">
+                <div class="play-ripple ripple-1"></div>
+                <div class="play-ripple ripple-2"></div>
+                
+                <button type="button" class="unboxed-play-btn" id="portalPlayBtn" aria-label="Enter Clinical Portal">
+                    <svg class="play-triangle-svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.43-6.86a1 1 0 0 0 0-1.72L9.5 4.28a1 1 0 0 0-1.5.86z"/>
+                    </svg>
+                </button>
+
+                <div class="unboxed-play-label" id="playLabel">
+                    <span class="play-label-main">ENTER CLINICAL PORTAL</span>
+                    <span class="play-label-hindi">प्रवेश करें &bull; Click to launch with animation (or Space / Enter)</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- 5. FLOATING HEADINGS GRID (NO BOXES, INSPIRED BY CANVA REFERENCE)          -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <section class="unboxed-section" id="capabilities">
+        <div class="unboxed-section-header">
+            <span class="unboxed-section-label">SYSTEM ARCHITECTURE</span>
+            <h2 class="unboxed-section-title">CORE CAPABILITIES</h2>
+        </div>
+
+        <div class="unboxed-cols-grid">
+            <div class="unboxed-col-item">
+                <div class="col-num">01</div>
+                <h3 class="col-heading">OFFLINE FIRST</h3>
+                <p class="col-desc">Runs 100% locally on low-cost hardware. Zero cloud latency. Zero internet dependency.</p>
+            </div>
+
+            <div class="unboxed-col-item">
+                <div class="col-num">02</div>
+                <h3 class="col-heading">SMART TRIAGE</h3>
+                <p class="col-desc">Automatic detection of high fever (>100.4°F), hypertension, and known drug allergy warnings.</p>
+            </div>
+
+            <div class="unboxed-col-item">
+                <div class="col-num">03</div>
+                <h3 class="col-heading">DISPENSARY CONTROL</h3>
+                <p class="col-desc">Live inventory tracking with automated low-stock warnings when inventory drops below 20 units.</p>
+            </div>
+
+            <div class="unboxed-col-item">
+                <div class="col-num">04</div>
+                <h3 class="col-heading">TELE-REFERRALS</h3>
+                <p class="col-desc">One-click hospital transfer cards with priority escalation from Routine to Emergency care.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- 6. CLINICIANS SHOWCASE (INSPIRED BY 'SPEAKERS' IN REFERENCE IMAGE)        -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <section class="unboxed-section" id="doctors">
+        <div class="unboxed-section-header">
+            <span class="unboxed-section-label">TRUSTED BY PRACTITIONERS</span>
+            <h2 class="unboxed-section-title">CLINICIANS IN THE FIELD</h2>
+        </div>
+
+        <div class="unboxed-doctors-grid">
+            <div class="unboxed-doctor-card">
+                <div class="doctor-avatar-circle doc-1">🩺</div>
+                <h4 class="doctor-name">DR. ANITA SHARMA</h4>
+                <div class="doctor-role">Senior Medical Officer &bull; Sundarpur PHC</div>
+                <p class="doctor-quote">"GramDoc saves 15 minutes per patient during busy morning OPDs. The offline prescription printer never lets us down."</p>
+            </div>
+
+            <div class="unboxed-doctor-card">
+                <div class="doctor-avatar-circle doc-2">🌿</div>
+                <h4 class="doctor-name">DR. RAVI PATEL</h4>
+                <div class="doctor-role">Primary Care Physician &bull; Rampur Health Center</div>
+                <p class="doctor-quote">"The allergy cross-check prevented three adverse drug events in my first month. It is indispensable for village care."</p>
+            </div>
+
+            <div class="unboxed-doctor-card">
+                <div class="doctor-avatar-circle doc-3">🏥</div>
+                <h4 class="doctor-name">DR. SUNITA RAO</h4>
+                <div class="doctor-role">Community Health Director &bull; Shivpuri Clinic</div>
+                <p class="doctor-quote">"Emergency referrals are dispatched directly to the district civil hospital with complete vitals and history attached."</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- 7. EDITORIAL CAPABILITY TYPOGRAPHY RIBBON (INSPIRED BY REFERENCE BOTTOM)   -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <section class="unboxed-ribbon-section">
+        <div class="unboxed-ribbon-track">
+            <span>CONSULTATIONS</span> &bull;
+            <span>VITALS TRIAGE</span> &bull;
+            <span>ALLERGY GUARD</span> &bull;
+            <span>OFFLINE SQLITE</span> &bull;
+            <span>DISPENSARY</span> &bull;
+            <span>EMERGENCY REFERRALS</span> &bull;
+            <span>RX GENERATOR</span> &bull;
+            <span>TOUCH COMPLIANT</span>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- 8. BOTTOM UNBOXED CALL TO ACTION                                          -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <section class="unboxed-bottom-cta">
+        <h2 class="bottom-cta-heading">READY TO BEGIN CLINICAL PRACTICE?</h2>
+        <p class="bottom-cta-sub">Sign in with verified medical credentials to access your clinic portal.</p>
+        <div class="bottom-cta-actions">
+            <button type="button" class="unboxed-giant-launch-btn" id="bottomLaunchBtn">
+                <span>ENTER CLINICAL PORTAL NOW</span>
+                <span>➔</span>
+            </button>
+            <a href="{{ url_for('auth.register') }}" class="bottom-secondary-link">Register New Clinic / Doctor ➔</a>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- MASTER WEBSITE FOOTER                                                      -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    {% include 'footer.html' %}
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- 9. CINEMATIC PORTAL LAUNCH TRANSITION OVERLAY                              -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <div class="cinema-curtain" id="cinemaCurtain" aria-hidden="true">
+        <div class="cinema-curtain-content">
+            <div class="cinema-curtain-icon">🩺</div>
+            <div class="cinema-curtain-title">Launching GramDoc Clinical Portal</div>
+            <div class="cinema-curtain-subtitle">Connecting to secure local healthcare node...</div>
+            <div class="cinema-progress-track">
+                <div class="cinema-progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- 10. CLIENT JAVASCRIPT: STETHOSCOPE ANIMATION, VIDEO SWITCHER & LAUNCH     -->
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <script>
+    (function() {
+        const TARGET_URL = "{{ url_for('auth.login') }}";
+        const stethIntroStage = document.getElementById('stethIntroStage');
+        const stethSkipBtn = document.getElementById('stethSkipBtn');
+        const replayStethBtn = document.getElementById('replayStethBtn');
+        const portalPlayBtn = document.getElementById('portalPlayBtn');
+        const bottomLaunchBtn = document.getElementById('bottomLaunchBtn');
+        const playWrap = document.getElementById('playWrap');
+        const playLabel = document.getElementById('playLabel');
+        const cinemaCurtain = document.getElementById('cinemaCurtain');
+        const progressFill = document.getElementById('progressFill');
+        const video = document.getElementById('activeVideo');
+        const audioToggleBtn = document.getElementById('audioToggleBtn');
+        const audioIcon = document.getElementById('audioIcon');
+
+        let isTransitioning = false;
+        let isStethRunning = true;
+
+        // ── A. Stethoscope Falling & Ground Impact Sequence ───────────
+        function runStethoscopeSequence() {
+            if (!stethIntroStage) return;
+            isStethRunning = true;
+            stethIntroStage.classList.remove('is-hidden');
+            stethIntroStage.classList.add('is-active');
+
+            // Ground impact occurs at 650ms
+            setTimeout(function() {
+                if (!isStethRunning) return;
+                stethIntroStage.classList.add('is-impacted');
+            }, 650);
+
+            // Stethoscope and ripple fade out at 2100ms, revealing website
+            setTimeout(function() {
+                if (!isStethRunning) return;
+                finishStethoscopeSequence();
+            }, 2300);
+        }
+
+        function finishStethoscopeSequence() {
+            isStethRunning = false;
+            if (stethIntroStage) {
+                stethIntroStage.classList.add('is-dissolving');
+                setTimeout(function() {
+                    stethIntroStage.classList.add('is-hidden');
+                    stethIntroStage.classList.remove('is-active', 'is-impacted', 'is-dissolving');
+                }, 500);
+            }
+        }
+
+        // Start stethoscope drop animation on page load
+        runStethoscopeSequence();
+
+        // Skip Stethoscope Intro Button
+        if (stethSkipBtn) {
+            stethSkipBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                finishStethoscopeSequence();
+            });
+        }
+
+        // Replay Stethoscope Intro Button in Nav
+        if (replayStethBtn) {
+            replayStethBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                runStethoscopeSequence();
+            });
+        }
+
+        // Clicking anywhere on the intro stage skips it
+        if (stethIntroStage) {
+            stethIntroStage.addEventListener('click', function(e) {
+                if (e.target !== stethSkipBtn) {
+                    finishStethoscopeSequence();
+                }
+            });
+        }
+
+        // ── B. Portal Launch Animation to /auth/login ──────────────────
+        function launchPortal() {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            // Trigger button expansion and pulse ripple
+            if (portalPlayBtn) portalPlayBtn.classList.add('is-launched');
+            if (playWrap) playWrap.classList.add('is-launched');
+            if (playLabel) {
+                playLabel.innerHTML = '<span style="color:#5eead4; font-weight:800; font-size:1.1rem;">🚀 REDIRECTING TO DOCTOR SIGN IN...</span>';
+            }
+
+            // Show cinema transition curtain
+            setTimeout(function() {
+                if (cinemaCurtain) cinemaCurtain.classList.add('is-active');
+                if (progressFill) progressFill.style.width = '100%';
+            }, 200);
+
+            // Redirect smoothly to login
+            setTimeout(function() {
+                window.location.href = TARGET_URL;
+            }, 850);
+        }
+
+        if (portalPlayBtn) {
+            portalPlayBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                launchPortal();
+            });
+        }
+        if (playLabel) {
+            playLabel.addEventListener('click', function(e) {
+                e.preventDefault();
+                launchPortal();
+            });
+        }
+        if (bottomLaunchBtn) {
+            bottomLaunchBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                launchPortal();
+            });
+        }
+
+        // Keyboard Shortcut: Space or Enter launches portal
+        window.addEventListener('keydown', function(e) {
+            if (isStethRunning) {
+                if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
+                    e.preventDefault();
+                    finishStethoscopeSequence();
+                }
+            } else if (!isTransitioning) {
+                if (e.code === 'Space' || e.code === 'Enter') {
+                    e.preventDefault();
+                    launchPortal();
+                }
+            }
+        });
+
+        // ── D. Audio Toggle ───────────────────────────────────────────
+        if (audioToggleBtn && video) {
+            audioToggleBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (video.muted) {
+                    video.muted = false;
+                    audioIcon.textContent = '🔊';
+                    audioToggleBtn.classList.add('active');
+                } else {
+                    video.muted = true;
+                    audioIcon.textContent = '🔇';
+                    audioToggleBtn.classList.remove('active');
+                }
+            });
+        }
+    })();
+    </script>
+</body>
+</html>

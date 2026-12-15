@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard — GramDoc{% endblock %}
+
+{% block content %}
+<!-- Doctor Greeting & Clinic Shift Header -->
+<div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: var(--space-xl);">
+    <div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; background: var(--primary-light); padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid var(--primary-border);">
+                🩺 Clinical Consultation Portal
+            </span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">&bull; OPD Active</span>
+        </div>
+        <h1 style="font-size: 2rem; color: var(--text-main); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2;">
+            Clinic Dashboard
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 4px;">
+            <a href="{{ url_for('auth.profile') }}" style="color: var(--text-main); font-weight: 700; text-decoration: none; border-bottom: 1px dashed var(--primary); padding-bottom: 1px;" title="Click to view and edit doctor profile">
+                {% if not session.get('doctor_name', '').startswith('Dr.') %}Dr. {% endif %}{{ session.get('doctor_name') }} ✏️
+            </a> &bull; 
+            <span style="color: var(--primary); font-weight: 600;">{{ session.get('doctor_spec', 'General Physician') }}</span> &bull; 
+            GramDoc Rural Assistant (ग्रामीण स्वास्थ्य केंद्र)
+        </p>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <a href="{{ url_for('appointments.book') }}" class="btn btn-outline">
+            <span>📅</span>
+            <span>Book Appointment</span>
+        </a>
+        <a href="{{ url_for('patients.add_patient') }}" class="btn btn-primary">
+            <span>➕</span>
+            <span>Register New Patient</span>
+        </a>
+    </div>
+</div>
+
+<!-- 4 Core Metric KPI Cards -->
+<div class="dashboard-metrics-grid">
+    <!-- Today's Visits -->
+    <div class="metric-card" style="border-top: 4px solid var(--primary);">
+        <div class="metric-header">
+            <span class="metric-title">Today's Visits</span>
+            <div class="metric-icon-box" style="background: var(--primary-light); color: var(--primary);">
+                🩺
+            </div>
+        </div>
+        <div class="metric-number" style="color: var(--primary);">
+            {{ metrics.today_visits }}
+        </div>
+        <div class="metric-footer">
+            <span>Consultations recorded today</span>
+        </div>
+    </div>
+
+    <!-- Total Patients -->
+    <a href="{{ url_for('patients.index') }}" style="text-decoration: none; color: inherit;">
+        <div class="metric-card" style="border-top: 4px solid var(--info);">
+            <div class="metric-header">
+                <span class="metric-title">Total Patients</span>
+                <div class="metric-icon-box" style="background: var(--info-light); color: var(--info);">
+                    👥
+                </div>
+            </div>
+            <div class="metric-number" style="color: var(--info);">
+                {{ metrics.total_patients }}
+            </div>
+            <div class="metric-footer" style="color: var(--info); font-weight: 600;">
+                <span>View patient directory &rarr;</span>
+            </div>
+        </div>
+    </a>
+
+    <!-- Low Stock Medicines -->
+    <a href="{{ url_for('inventory.index') }}" style="text-decoration: none; color: inherit;">
+        <div class="metric-card" style="border-top: 4px solid var(--warning); {{ 'background: #fffbeb; border-color: #fde68a;' if metrics.low_stock_count > 0 else '' }}">
+            <div class="metric-header">
+                <span class="metric-title">Low Stock Items</span>
+                <div class="metric-icon-box" style="background: var(--warning-light); color: var(--warning);">
+                    💊
+                </div>
+            </div>
+            <div class="metric-number" style="color: var(--warning);">
+                {{ metrics.low_stock_count }}
+            </div>
+            <div class="metric-footer" style="color: var(--warning); font-weight: 600;">
+                <span>{{ 'Requires stock reorder &rarr;' if metrics.low_stock_count > 0 else 'Dispensary adequate' }}</span>
+            </div>
+        </div>
+    </a>
+
+    <!-- Pending Referrals -->
+    <a href="{{ url_for('main.referrals') }}" style="text-decoration: none; color: inherit;">
+        <div class="metric-card" style="border-top: 4px solid var(--danger); {{ 'background: #fef2f2; border-color: #fecaca;' if metrics.pending_referrals_count > 0 else '' }}">
+            <div class="metric-header">
+                <span class="metric-title">Pending Referrals</span>
+                <div class="metric-icon-box" style="background: var(--danger-light); color: var(--danger);">
+                    🚑
+                </div>
+            </div>
+            <div class="metric-number" style="color: var(--danger);">
+                {{ metrics.pending_referrals_count }}
+            </div>
+            <div class="metric-footer" style="color: var(--danger); font-weight: 600;">
+                <span>{{ 'Hospital transfers active &rarr;' if metrics.pending_referrals_count > 0 else 'No pending transfers' }}</span>
+            </div>
+        </div>
+    </a>
+</div>
+
+<!-- Quick Action Clinical Shortcuts -->
+<div class="card" style="margin-bottom: var(--space-xl);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 class="card-title" style="margin-bottom: 0;">
+            <span>⚡ Quick Clinical Actions</span>
+        </h3>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Standard Medical Workflow</span>
+    </div>
+    
+    <div class="action-tiles-grid">
+        <a href="{{ url_for('appointments.index') }}" class="action-tile">
+            <div class="action-tile-icon" style="color: var(--primary);">📅</div>
+            <div class="action-tile-content">
+                <div class="action-tile-title">Appointments Queue</div>
+                <div class="action-tile-subtitle">{{ metrics.today_appointments }} active today</div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('patients.add_patient') }}" class="action-tile">
+            <div class="action-tile-icon" style="color: var(--primary);">➕</div>
+            <div class="action-tile-content">
+                <div class="action-tile-title">Register Patient</div>
+                <div class="action-tile-subtitle">Demographics &amp; Allergies</div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('patients.index') }}" class="action-tile">
+            <div class="action-tile-icon" style="color: var(--info);">🔍</div>
+            <div class="action-tile-content">
+                <div class="action-tile-title">Search Patients</div>
+                <div class="action-tile-subtitle">Directory &amp; Charts</div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('inventory.index') }}" class="action-tile">
+            <div class="action-tile-icon" style="color: var(--warning);">💊</div>
+            <div class="action-tile-content">
+                <div class="action-tile-title">Dispensary Stock</div>
+                <div class="action-tile-subtitle">Inventory &amp; Supplies</div>
+            </div>
+        </a>
+
+        <a href="{{ url_for('main.referrals') }}" class="action-tile">
+            <div class="action-tile-icon" style="color: var(--danger);">🏥</div>
+            <div class="action-tile-content">
+                <div class="action-tile-title">Hospital Referrals</div>
+                <div class="action-tile-subtitle">{{ metrics.pending_referrals_count }} transfers pending</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Active Appointments Queue Widget -->
+{% if active_appointments %}
+    <div class="card" style="border-left: 4px solid var(--primary); margin-bottom: var(--space-xl); background: #ffffff;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+            <h3 style="color: var(--primary); font-size: 1.15rem; font-weight: 700; margin-bottom: 0;">
+                📅 Today's Appointments &amp; OPD Queue ({{ active_appointments|length }})
+            </h3>
+            <a href="{{ url_for('appointments.index') }}" style="font-size: 0.88rem; font-weight: 600; color: var(--primary); text-decoration: none;">
+                View All Appointments &rarr;
+            </a>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            {% for appt in active_appointments %}
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 14px; background: var(--bg-soft, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: var(--radius-sm);">
+                <div>
+                    <div style="font-weight: 700; color: var(--text-main);">
+                        {{ appt.patient_name }}
+                        <span style="font-size: 0.78rem; font-weight: 700; margin-left: 6px; padding: 2px 8px; border-radius: 99px; {{ 'background:#dcfce7;color:#166534;' if appt.status == 'Arrived' else 'background:#dbeafe;color:#1e40af;' }}">
+                            {{ appt.status }}
+                        </span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+                        {{ appt.appointment_date }} at {{ appt.appointment_time }} &bull; {{ appt.reason }}
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    {% if appt.status == 'Scheduled' %}
+                    <form method="POST" action="{{ url_for('appointments.mark_arrived', appointment_id=appt.id) }}" style="margin: 0;">
+                        <button type="submit" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.82rem; min-height: 44px;">
+                            ✅ Arrived
+                        </button>
+                    </form>
+                    {% endif %}
+                    <a href="{{ url_for('appointments.start_visit', appointment_id=appt.id) }}" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.82rem; min-height: 44px;">
+                        🩺 Fill Medical Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+<!-- Pending Referrals Alert Widget -->
+{% if metrics.pending_referrals %}
+    <div class="card" style="border-left: 4px solid var(--danger); margin-bottom: var(--space-xl); background: #ffffff;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 1.3rem;">🚨</span>
+                <h3 style="color: var(--danger); font-size: 1.15rem; font-weight: 700; margin-bottom: 0;">
+                    Urgent Hospital Referrals Pending ({{ metrics.pending_referrals|length }})
+                </h3>
+            </div>
+            <a href="{{ url_for('main.referrals') }}" style="color: var(--primary); font-size: 0.88rem; font-weight: 600;">
+                View All &rarr;
+            </a>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            {% for ref in metrics.pending_referrals %}
+                <div style="background: var(--surface-2); border: 1px solid var(--danger-border); border-radius: var(--radius-md); padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 1.05rem;">
+                            <a href="{{ url_for('patients.detail', patient_id=ref.patient_id) }}" style="color: var(--primary); text-decoration: none;">
+                                {{ ref.patient_name }}
+                            </a>
+                            <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: normal; margin-left: 8px;">
+                                (Village: <strong>{{ ref.patient_village }}</strong> &bull; 📞 {{ ref.patient_phone }})
+                            </span>
+                        </div>
+                        <div style="font-size: 0.92rem; margin-top: 4px; color: var(--text-body);">
+                            <strong>To Hospital:</strong> {{ ref.hospital_name }} &bull; 
+                            <strong>Clinical Reason:</strong> {{ ref.reason }}
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="badge {{ 'badge-danger' if ref.urgency == 'Emergency' else 'badge-warning' }}" style="padding: 5px 12px;">
+                            {{ ref.urgency|upper }}
+                        </span>
+                        <form method="POST" action="{{ url_for('main.complete_referral', referral_id=ref.id) }}">
+                            <button type="submit" class="btn btn-primary btn-sm" style="padding: 6px 14px; font-size: 0.84rem;">
+                                ✅ Done
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+<!-- Low-Stock Alert Widget -->
+{% if metrics.low_stock_medicines %}
+    <div class="card" style="border-left: 4px solid var(--warning); margin-bottom: var(--space-xl);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 1.25rem;">⚠️</span>
+                <h3 style="color: var(--warning); font-size: 1.15rem; font-weight: 700; margin-bottom: 0;">
+                    Low Medicine Stock Alerts
+                </h3>
+            </div>
+            <a href="{{ url_for('inventory.index') }}" style="color: var(--primary); font-size: 0.88rem; font-weight: 600;">
+                Go to Dispensary &rarr;
+            </a>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            {% for m in metrics.low_stock_medicines %}
+                <span style="background: var(--warning-light); border: 1.5px solid var(--warning-border); padding: 8px 14px; border-radius: var(--radius-md); font-size: 0.86rem; font-weight: 600; color: #b45309; display: inline-flex; align-items: center; gap: 6px;">
+                    <span>💊</span>
+                    <span><strong>{{ m.name }}</strong>: only <strong>{{ m.quantity }} {{ m.unit }}</strong> remaining (Threshold: {{ m.min_threshold }})</span>
+                </span>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

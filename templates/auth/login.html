@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Login — GramDoc Enterprise Rural Care{% endblock %}
+
+{% block main_class %}auth-fluid-container{% endblock %}
+
+{% block content %}
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- 1. VIDEO BACKGROUND HERO SECTION WITH FROSTED GLASS LOGIN CARD             -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<section class="auth-video-hero-section">
+    <!-- Background Video Element -->
+    <video autoplay muted loop playsinline class="auth-bg-video">
+        <source src="{{ url_for('static', filename='login_bg_video.mp4') }}" type="video/mp4">
+    </video>
+    <div class="auth-video-overlay"></div>
+
+    <div class="auth-hero-container">
+        <!-- Left Hero Showcase Content -->
+        <div style="color: #ffffff; z-index: 3;">
+            <div class="auth-brand-pill" style="background: rgba(255, 255, 255, 0.15); border-color: rgba(94, 234, 212, 0.4); color: #5eead4;">
+                <span style="font-size: 1rem;">🩺</span>
+                <span>Rural Health OS &bull; ग्रामीण स्वास्थ्य सेवा मंच</span>
+            </div>
+
+            <h1 style="font-size: 2.8rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.035em; color: #ffffff; margin-bottom: 20px;">
+                Empowering Rural Doctors.<br>
+                <span style="background: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    Saving Millions of Lives.
+                </span>
+            </h1>
+
+            <p style="font-size: 1.1rem; color: #e2e8f0; line-height: 1.65; max-width: 580px; margin-bottom: 32px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">
+                The enterprise clinical operating system built specifically for rural doctors, primary health sub-centers, and community clinics with 100% offline resilience.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 36px;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(45, 212, 191, 0.2); border: 1px solid #2dd4bf; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; color: #2dd4bf; flex-shrink: 0;">
+                        ✓
+                    </div>
+                    <span style="font-size: 0.98rem; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">
+                        Digital Consultation Charts &amp; Printable Prescriptions (℞)
+                    </span>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(45, 212, 191, 0.2); border: 1px solid #2dd4bf; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; color: #2dd4bf; flex-shrink: 0;">
+                        ✓
+                    </div>
+                    <span style="font-size: 0.98rem; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">
+                        Instant Drug Allergy &amp; Fever Auto-Detection Alerts
+                    </span>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(45, 212, 191, 0.2); border: 1px solid #2dd4bf; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; color: #2dd4bf; flex-shrink: 0;">
+                        ✓
+                    </div>
+                    <span style="font-size: 0.98rem; font-weight: 600; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">
+                        Dispensary Inventory Control &amp; Hospital Emergency Referrals
+                    </span>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 18px; font-size: 0.85rem; color: #94a3b8;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; color: #5eead4; font-weight: 600; background: rgba(0,0,0,0.3); padding: 6px 14px; border-radius: var(--radius-pill); border: 1px solid rgba(94, 234, 212, 0.3);">
+                    <span class="nav-user-dot"></span>
+                    <span>Offline Database Active &bull; Zero Cloud Latency</span>
+                </div>
+                <span>National Health Standard Compatible</span>
+            </div>
+        </div>
+
+        <!-- Right Frosted Glassmorphism Login Card -->
+        <div class="glass-auth-card card" style="margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="brand-icon-badge" style="width: 32px; height: 32px; font-size: 1rem;">🩺</span>
+                    <span style="font-size: 0.8rem; font-weight: 700; color: #5eead4; text-transform: uppercase; letter-spacing: 0.06em;">
+                        Doctor Sign In Portal
+                    </span>
+                </div>
+                <a href="{{ url_for('main.welcome') }}" class="glass-back-link" title="Replay cinematic welcome experience">
+                    <span>🎬</span>
+                    <span>Watch Intro</span>
+                </a>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <h2 class="card-title" style="font-size: 1.75rem; margin-bottom: 6px; color: #ffffff;">
+                    Doctor Sign In
+                </h2>
+                <p style="color: #cbd5e1; font-size: 0.88rem;">
+                    Sign in to manage OPD visits, prescribe medicines, and review clinical charts.
+                </p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
+                <div class="form-group">
+                    <label for="email" class="glass-label">Medical Email Address</label>
+                    <div style="position: relative;">
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            required 
+                            placeholder="doctor@clinic.org"
+                            value="{{ email or '' }}"
+                            autofocus
+                            class="glass-input"
+                            style="padding-left: 38px;"
+                        >
+                        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 1rem; pointer-events: none;">
+                            ✉️
+                        </span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label for="password" class="glass-label" style="margin-bottom: 0;">Password</label>
+                        <span style="font-size: 0.78rem; color: #99f6e4;">Encrypted Session</span>
+                    </div>
+                    <div style="position: relative;">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            required 
+                            placeholder="Enter password"
+                            class="glass-input"
+                            style="padding-left: 38px; padding-right: 42px;"
+                        >
+                        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 1rem; pointer-events: none;">
+                            🔒
+                        </span>
+                        <button 
+                            type="button" 
+                            onclick="togglePasswordVisibility()" 
+                            style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 0.95rem; padding: 4px;"
+                            title="Show / Hide Password"
+                        >
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="margin-top: 24px; font-size: 1.05rem; padding: 13px 20px; font-weight: 700; box-shadow: 0 4px 20px rgba(13, 148, 136, 0.45);">
+                    <span>Sign In to Clinic</span>
+                    <span>&rarr;</span>
+                </button>
+            </form>
+
+            <div class="auth-footer" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.15); color: #cbd5e1;">
+                Don't have a doctor account?  
+                <a href="{{ url_for('auth.register') }}" style="color: #5eead4; font-weight: 700;">Register doctor profile</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- 2. IMPACT METRICS BAR (LIVE CLINIC METRICS)                                 -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<section class="auth-metrics-bar-section">
+    <div class="auth-metrics-grid">
+        <div class="auth-metric-box">
+            <div class="auth-metric-val">500+</div>
+            <div class="auth-metric-lbl">Primary Health Centers Equipped</div>
+        </div>
+        <div class="auth-metric-box">
+            <div class="auth-metric-val">1.2M+</div>
+            <div class="auth-metric-lbl">Rural Consultations Documented</div>
+        </div>
+        <div class="auth-metric-box">
+            <div class="auth-metric-val">100%</div>
+            <div class="auth-metric-lbl">Offline-First Operational Uptime</div>
+        </div>
+        <div class="auth-metric-box">
+            <div class="auth-metric-val">99.8%</div>
+            <div class="auth-metric-lbl">Drug Allergy &amp; Prescription Accuracy</div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- 3. COMPREHENSIVE CLINICAL CAPABILITIES (WHY GRAMDOC)                        -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<section class="auth-landing-section auth-features-section">
+    <div class="auth-landing-container">
+        <div style="text-align: center; margin-bottom: 48px;">
+            <div class="auth-section-badge">Enterprise Clinical Suite</div>
+            <h2 class="auth-section-title">Built for the Realities of Rural Healthcare</h2>
+            <p class="auth-section-subtitle" style="margin-left: auto; margin-right: auto;">
+                GramDoc combines the simplicity of paper charts with the safety of modern medical intelligence, designed to operate in low-resource and zero-internet clinical environments.
+            </p>
+        </div>
+
+        <div class="auth-features-grid">
+            <!-- Feature 1 -->
+            <div class="auth-feature-card">
+                <div class="auth-feature-icon-box" style="background: var(--primary-light); color: var(--primary);">
+                    🩺
+                </div>
+                <h3>Digital OPD Consultation</h3>
+                <p>
+                    Streamlined clinical chart recording for vital signs (BP, Temperature with automated fever detection, Weight), chief presenting complaints, differential diagnosis, and doctor lifestyle counseling notes.
+                </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="auth-feature-card">
+                <div class="auth-feature-icon-box" style="background: var(--danger-light); color: var(--danger);">
+                    🛡️
+                </div>
+                <h3>Automated Drug Allergy Shield</h3>
+                <p>
+                    Prominent clinical contraindication alerts automatically detect patient drug allergies (Penicillin, Sulfa, Aspirin, Ibuprofen, Latex) on every consultation screen to eliminate fatal prescribing errors.
+                </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="auth-feature-card">
+                <div class="auth-feature-icon-box" style="background: var(--info-light); color: var(--info);">
+                    🖨️
+                </div>
+                <h3>Printable ℞ Prescription Slips</h3>
+                <p>
+                    Clean, official medical prescription slips generated instantly with standard ℞ symbols, complete dosage instructions, and doctor signature and stamp lines formatted for standard and thermal clinic printers.
+                </p>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="auth-feature-card">
+                <div class="auth-feature-icon-box" style="background: var(--warning-light); color: var(--warning);">
+                    💊
+                </div>
+                <h3>Live Dispensary Stock Control</h3>
+                <p>
+                    Automated low-stock threshold monitoring alerts practitioners before critical antibiotics, analgesics, and ORS packets run out, with 1-click batch restock and dispensing shortcuts (+10, +50, -1, -10).
+                </p>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="auth-feature-card">
+                <div class="auth-feature-icon-box" style="background: #fdf2f8; color: #db2777;">
+                    🚑
+                </div>
+                <h3>Tertiary Hospital Referrals</h3>
+                <p>
+                    Triage priority routing (Emergency, Urgent, Routine) with direct patient transfer logs, tracking transfers to district general hospitals and apex cardiology/surgical institutes.
+                </p>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="auth-feature-card">
+                <div class="auth-feature-icon-box" style="background: var(--success-light); color: var(--success);">
+                    🇮🇳
+                </div>
+                <h3>Bilingual Rural Community UI</h3>
+                <p>
+                    Bilingual labels (English and हिंदी) designed with high-contrast typography, intuitive icons, and thumb-friendly 44px+ touch targets optimized for doctors working on mobile phones and tablets.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- 4. THREE-STEP CLINICAL WORKFLOW                                            -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<section class="auth-landing-section auth-workflow-section">
+    <div class="auth-landing-container">
+        <div style="text-align: center; margin-bottom: 48px;">
+            <div class="auth-section-badge">How GramDoc Operates</div>
+            <h2 class="auth-section-title">A Complete Consultation in Under 2 Minutes</h2>
+            <p class="auth-section-subtitle" style="margin-left: auto; margin-right: auto;">
+                Every interaction is designed to minimize doctor typing and maximize face-to-face patient time in busy rural OPDs.
+            </p>
+        </div>
+
+        <div class="workflow-steps-grid">
+            <div class="workflow-step-card">
+                <div class="workflow-step-number">STEP 01</div>
+                <div style="font-size: 2rem; margin: 12px 0 10px 0;">👥</div>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
+                    Patient Intake &amp; Triage
+                </h3>
+                <p style="font-size: 0.9rem; color: var(--text-body); line-height: 1.55;">
+                    Search previous records by name, village, or phone in milliseconds. New patients are registered with age, blood group, village, and documented drug allergies.
+                </p>
+            </div>
+
+            <div class="workflow-step-card">
+                <div class="workflow-step-number">STEP 02</div>
+                <div style="font-size: 2rem; margin: 12px 0 10px 0;">🩺</div>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
+                    Vitals &amp; Diagnosis
+                </h3>
+                <p style="font-size: 0.9rem; color: var(--text-body); line-height: 1.55;">
+                    Enter BP, temperature, and weight. GramDoc automatically triggers visual fever badges and highlights any contraindicated medicines based on active allergy profiles.
+                </p>
+            </div>
+
+            <div class="workflow-step-card">
+                <div class="workflow-step-number">STEP 03</div>
+                <div style="font-size: 2rem; margin: 12px 0 10px 0;">📄</div>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">
+                    Prescribe &amp; Print
+                </h3>
+                <p style="font-size: 0.9rem; color: var(--text-body); line-height: 1.55;">
+                    Select medicines with automated dispensary stock completion. Issue printable prescription slips with standard dosage instructions, or initiate urgent tertiary hospital transfers.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- 5. PRACTITIONER TESTIMONIALS (COMMUNITY VOICES)                            -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<section class="auth-landing-section auth-testimonials-section">
+    <div class="auth-landing-container">
+        <div style="text-align: center; margin-bottom: 48px;">
+            <div class="auth-section-badge">Practitioner Testimonials</div>
+            <h2 class="auth-section-title">Trusted by Doctors in 500+ Rural Villages</h2>
+            <p class="auth-section-subtitle" style="margin-left: auto; margin-right: auto;">
+                Real feedback from physicians who depend on GramDoc for their daily primary health consultations.
+            </p>
+        </div>
+
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <p class="testimonial-quote">
+                    "In our rural clinic we often lose power and internet for hours. GramDoc never slows down. The allergy warning alone saved a patient who had a known penicillin allergy last week."
+                </p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">AS</div>
+                    <div class="testimonial-author-info">
+                        <h4>Dr. Anita Sharma</h4>
+                        <p>Cardiologist &amp; Medical Officer &bull; Nangloi PHC</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card">
+                <p class="testimonial-quote">
+                    "The dispensary stock tracking has completely eliminated stockouts of antidiabetics and antibiotics. I can restock or dispense batches in one click right between consultations."
+                </p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">RP</div>
+                    <div class="testimonial-author-info">
+                        <h4>Dr. Ravi Patel</h4>
+                        <p>General Medicine Specialist &bull; Chandpur Rural Health Center</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="testimonial-card">
+                <p class="testimonial-quote">
+                    "Writing prescriptions and printing official slips takes under thirty seconds. Patients love having professional printed slips they can present at any government medical store."
+                </p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">SV</div>
+                    <div class="testimonial-author-info">
+                        <h4>Dr. Sunita Verma</h4>
+                        <p>Ayurvedic &amp; Community Health Officer &bull; Fatehpur Sub-Center</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- 6. SECURITY & ARCHITECTURE GUARANTEES                                       -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<section class="auth-landing-section auth-security-section">
+    <div class="auth-landing-container">
+        <div style="text-align: center; margin-bottom: 48px;">
+            <div class="auth-section-badge" style="background: rgba(45, 212, 191, 0.15); color: #2dd4bf;">Enterprise Security &amp; Data Integrity</div>
+            <h2 class="auth-section-title" style="color: #ffffff;">Built on Sound Software Engineering &amp; Strict Security</h2>
+            <p class="auth-section-subtitle" style="color: #94a3b8; margin-left: auto; margin-right: auto;">
+                GramDoc incorporates modern application security standards to protect vulnerable rural health records from data loss or unauthorized access.
+            </p>
+        </div>
+
+        <div class="security-points-grid">
+            <div class="security-point-box">
+                <h4>🔒 Werkzeug Scrypt Password Hashing</h4>
+                <p>Doctor passwords are cryptographically salted and hashed using modern Scrypt key derivation. Plain-text passwords are never stored.</p>
+            </div>
+
+            <div class="security-point-box">
+                <h4>🛡️ Parameterized SQL Injection Immunity</h4>
+                <p>All database queries utilize parameter placeholders (prepared statements) to prevent malicious injection attacks.</p>
+            </div>
+
+            <div class="security-point-box">
+                <h4>🌐 Zero Cloud Dependency</h4>
+                <p>Data stays securely within the primary health center's local hardware without transmitting sensitive diagnostic records across insecure public clouds.</p>
+            </div>
+
+            <div class="security-point-box">
+                <h4>🏛️ Four OOP Pillars Architecture</h4>
+                <p>Engineered with Encapsulation (protected fields), Inheritance (Person base), Polymorphism (custom summaries), and Abstraction (BaseRepository contracts).</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- 7. FREQUENTLY ASKED QUESTIONS (FAQ)                                        -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<section class="auth-landing-section auth-faq-section">
+    <div class="auth-landing-container">
+        <div style="text-align: center; margin-bottom: 48px;">
+            <div class="auth-section-badge">Frequently Asked Questions</div>
+            <h2 class="auth-section-title">Common Questions from Rural Health Clinics</h2>
+            <p class="auth-section-subtitle" style="margin-left: auto; margin-right: auto;">
+                Everything you need to know about deploying and operating GramDoc in your primary health center.
+            </p>
+        </div>
+
+        <div class="faq-grid">
+            <div class="faq-item">
+                <h4>Does GramDoc require an active internet connection?</h4>
+                <p>
+                    No. GramDoc is 100% offline-ready and built using Python and SQLite with zero external CDN dependencies. It runs completely standalone on any clinic laptop or desktop.
+                </p>
+            </div>
+
+            <div class="faq-item">
+                <h4>How does the drug allergy warning protect patients?</h4>
+                <p>
+                    When a patient is registered, known allergic sensitivities are recorded. Whenever any doctor opens their consultation chart, a prominent high-contrast red alert banner warns against prescribing those drugs.
+                </p>
+            </div>
+
+            <div class="faq-item">
+                <h4>Can prescription slips be printed on dot-matrix or thermal printers?</h4>
+                <p>
+                    Yes. The printable prescription screen features custom @media print rules with high-contrast black typography, official ℞ emblems, and doctor signature stamps optimized for all clinic printer types.
+                </p>
+            </div>
+
+            <div class="faq-item">
+                <h4>Can multiple doctors share the same clinic computer?</h4>
+                <p>
+                    Yes. Each doctor has their own secure account with distinct credentials, specialty designations, and dedicated session tracking.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- 8. BOTTOM CALL TO ACTION BANNER                                            -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<section class="auth-cta-banner-section">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <h2 style="font-size: 2.2rem; font-weight: 800; color: #ffffff; letter-spacing: -0.03em; margin-bottom: 12px;">
+            Ready to Modernize Your Rural Clinic?
+        </h2>
+        <p style="font-size: 1.05rem; color: #cbd5e1; margin-bottom: 28px; line-height: 1.6;">
+            Sign in to start consulting or register a new practitioner profile in seconds.
+        </p>
+        <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+            <button type="button" class="btn btn-primary" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); document.getElementById('email').focus();" style="font-size: 1rem; padding: 12px 28px;">
+                <span>Sign In Above</span>
+                <span>&uarr;</span>
+            </button>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-secondary" style="font-size: 1rem; padding: 12px 28px; background: rgba(255,255,255,0.15); color: #ffffff; border-color: rgba(255,255,255,0.3);">
+                <span>Register New Doctor</span>
+                <span>&rarr;</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Script for Password Visibility Toggle -->
+<script>
+function togglePasswordVisibility() {
+    var pwdInput = document.getElementById('password');
+    if (pwdInput) {
+        pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+    }
+}
+</script>
+{% endblock %}

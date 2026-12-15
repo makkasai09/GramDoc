@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Directory — GramDoc Enterprise Rural Care{% endblock %}
+
+{% block content %}
+<!-- Directory Header -->
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: var(--space-xl);">
+    <div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; background: var(--primary-light); padding: 3px 10px; border-radius: var(--radius-pill); border: 1px solid var(--primary-border);">
+                👥 Patient Records
+            </span>
+            <span style="font-size: 0.84rem; color: var(--text-muted);">&bull; Registered: <strong>{{ total_count }}</strong></span>
+        </div>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.025em;">
+            Patient Directory
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 2px;">
+            Search and manage rural clinical charts, chronic illness records, and emergency allergy flags.
+        </p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ url_for('patients.export_csv') }}" class="btn btn-secondary" title="Export patient records to CSV spreadsheet">
+            <span>📥</span>
+            <span>Export CSV</span>
+        </a>
+        <a href="{{ url_for('patients.add_patient') }}" class="btn btn-primary">
+            <span>➕</span>
+            <span>Register New Patient</span>
+        </a>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="card" style="padding: 16px 20px; margin-bottom: var(--space-xl);">
+    <form method="GET" action="{{ url_for('patients.index') }}" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <div style="flex: 1; min-width: 260px; position: relative;">
+            <input 
+                type="text" 
+                name="q" 
+                value="{{ search_query }}" 
+                placeholder="Search by Patient Name, Village, or Phone number..." 
+                autofocus
+                style="padding-left: 40px;"
+            >
+            <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 1rem; pointer-events: none;">
+                🔍
+            </span>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <span>Search Records</span>
+        </button>
+        {% if search_query %}
+            <a href="{{ url_for('patients.index') }}" class="btn btn-secondary">
+                Clear
+            </a>
+        {% endif %}
+    </form>
+    {% if search_query %}
+        <div style="margin-top: 10px; font-size: 0.88rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+            <span>Filtered results for:</span>
+            <span style="background: var(--surface-2); padding: 2px 8px; border-radius: var(--radius-xs); font-weight: 700; color: var(--text-main);">"{{ search_query }}"</span>
+            <span>({{ patients|length }} found)</span>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Patient Cards List -->
+{% if patients %}
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+        {% for p in patients %}
+            <div class="patient-item-card">
+                <div class="patient-main-info">
+                    <div class="patient-avatar-box">
+                        {{ p.name[:2]|upper }}
+                    </div>
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <a href="{{ url_for('patients.detail', patient_id=p.id) }}" style="font-size: 1.15rem; font-weight: 800; color: var(--primary); text-decoration: none;">
+                                {{ p.name }}
+                            </a>
+                            <span style="font-size: 0.78rem; background: var(--surface-2); padding: 2px 8px; border-radius: var(--radius-pill); color: var(--text-muted); font-weight: 600;">
+                                #{{ p.id }}
+                            </span>
+                        </div>
+                        
+                        <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span><strong>{{ p.age }}</strong> yrs &bull; {{ p.gender }}</span>
+                            <span>&bull;</span>
+                            <span>🏡 Village: <strong style="color: var(--text-main);">{{ p.village }}</strong></span>
+                            <span>&bull;</span>
+                            <span>📞 {{ p.phone }}</span>
+                        </div>
+
+                        <!-- Allergy & Chronic Condition Alert Badges -->
+                        <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            {% if p.has_allergy_alert() %}
+                                <span class="badge badge-danger" style="padding: 4px 10px;">
+                                    <span>⚠️</span>
+                                    <span>Allergy: {{ p.allergies }}</span>
+                                </span>
+                            {% endif %}
+                            {% if p.has_chronic_condition() %}
+                                <span class="badge badge-warning" style="padding: 4px 10px;">
+                                    <span>🩺</span>
+                                    <span>{{ p.chronic_conditions }}</span>
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <a href="{{ url_for('patients.detail', patient_id=p.id) }}" class="btn btn-primary btn-sm">
+                        <span>📋</span>
+                        <span>View Chart</span>
+                    </a>
+                    <a href="{{ url_for('patients.edit_patient', patient_id=p.id) }}" class="btn btn-secondary btn-sm" title="Edit patient details">
+                        <span>✏️</span>
+                        <span>Edit</span>
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align: center; padding: 48px 24px;">
+        <div style="font-size: 3rem; margin-bottom: 12px; opacity: 0.7;">🔍</div>
+        <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main);">No patients found</h3>
+        <p style="color: var(--text-muted); margin-top: 6px; max-width: 440px; margin-left: auto; margin-right: auto; font-size: 0.92rem;">
+            {% if search_query %}
+                No registered patient matches "<strong>{{ search_query }}</strong>". Try searching by village name or contact number.
+            {% else %}
+                No patients have been registered in this clinic node yet. Start by creating the first patient record.
+            {% endif %}
+        </p>
+        <div style="margin-top: 20px;">
+            <a href="{{ url_for('patients.add_patient') }}" class="btn btn-primary">
+                <span>➕ Register First Patient</span>
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

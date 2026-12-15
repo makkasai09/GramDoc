@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Registration — GramDoc Enterprise Rural Care{% endblock %}
+
+{% block content %}
+<div class="auth-page-container">
+    <div class="auth-split-layout">
+        <!-- Left Hero Showcase Panel -->
+        <div class="auth-showcase-panel">
+            <div class="auth-showcase-content">
+                <div class="auth-brand-pill">
+                    <span style="font-size: 1rem;">🩺</span>
+                    <span>Practitioner Onboarding &bull; डॉक्टर पंजीकरण</span>
+                </div>
+                
+                <h1 class="auth-hero-title">
+                    Join the Digital <span>Rural Healthcare</span> Network.
+                </h1>
+                
+                <p class="auth-hero-desc">
+                    Register as an authorized healthcare practitioner on GramDoc to manage rural OPDs, write tamper-evident digital prescriptions, and monitor inventory in real-time.
+                </p>
+
+                <div class="auth-feature-list">
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-icon">🛡️</div>
+                        <div class="auth-feature-text">
+                            <h4>Cryptographic Scrypt Protection</h4>
+                            <p>All practitioner accounts are protected with military-grade password hashing algorithms.</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-icon">📂</div>
+                        <div class="auth-feature-text">
+                            <h4>Unified Patient History</h4>
+                            <p>Instant chronological access to previous consultation vitals, clinical notes, and drug history.</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature-item">
+                        <div class="auth-feature-icon">🌐</div>
+                        <div class="auth-feature-text">
+                            <h4>100% Offline Resilience</h4>
+                            <p>No internet required for full clinic operations. Perfect for remote primary health sub-centers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-showcase-footer">
+                <div class="auth-live-badge">
+                    <span class="nav-user-dot"></span>
+                    <span>National Health Mission Compatible</span>
+                </div>
+                <span>v3.0 Production</span>
+            </div>
+        </div>
+
+        <!-- Right Form Panel -->
+        <div class="auth-form-panel">
+            <div class="card" style="box-shadow: none; border: none; padding: 0; margin-bottom: 0;">
+                <div class="auth-form-header">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <span class="brand-icon-badge" style="width: 32px; height: 32px; font-size: 1rem;">👨‍⚕️</span>
+                        <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;">Doctor Registration</span>
+                    </div>
+                    <h2 class="card-title" style="font-size: 1.7rem; margin-bottom: 6px;">
+                        Create Doctor Account
+                    </h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">
+                        Register your clinical profile to start consulting patients.
+                    </p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.register') }}">
+                    <div class="form-group">
+                        <label for="name">Doctor Full Name *</label>
+                        <input 
+                            type="text" 
+                            id="name" 
+                            name="name" 
+                            required 
+                            placeholder="e.g. Dr. Rajesh Sharma"
+                            value="{{ name or '' }}"
+                            autofocus
+                        >
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-group">
+                            <label for="phone">Contact Phone *</label>
+                            <input 
+                                type="tel" 
+                                id="phone" 
+                                name="phone" 
+                                required 
+                                placeholder="e.g. 9876543210"
+                                value="{{ phone or '' }}"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="specialization">Specialization</label>
+                            <input 
+                                type="text" 
+                                id="specialization" 
+                                name="specialization" 
+                                placeholder="e.g. General Physician"
+                                value="{{ specialization or 'General Physician' }}"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Medical Email Address *</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            required 
+                            placeholder="e.g. rajesh@gramdoc.org"
+                            value="{{ email or '' }}"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            required 
+                            placeholder="Minimum 4 characters"
+                        >
+                        <div class="help-text">
+                            🔒 Passwords are encrypted using Werkzeug Scrypt cryptographic hashing.
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top: 20px; font-size: 1rem; padding: 12px 20px;">
+                        <span>Complete Registration</span>
+                        <span>&rarr;</span>
+                    </button>
+                </form>
+
+                <div class="auth-footer" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);">
+                    Already registered as a practitioner?  
+                    <a href="{{ url_for('auth.login') }}">Sign in here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

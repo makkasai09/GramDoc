@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ "Edit Medicine" if is_edit else "Add New Medicine" }} — GramDoc
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: var(--space-md);">
+        <a href="{{ url_for('inventory.index') }}" style="color: var(--primary); text-decoration: none; font-weight: 600;">
+            &larr; Back to Dispensary Inventory
+        </a>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">
+            {{ "✏️ Edit Medicine Details" if is_edit else "➕ Add New Medicine to Stock" }}
+        </h2>
+
+        <form method="POST">
+            <div class="form-group">
+                <label for="name">Medicine Brand & Strength *</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    required 
+                    placeholder="e.g. Paracetamol 500mg, Amoxicillin 250mg, ORS Sachet"
+                    value="{{ medicine.name if medicine else '' }}"
+                    autofocus
+                >
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm);">
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <input 
+                        type="text" 
+                        id="category" 
+                        name="category" 
+                        placeholder="e.g. Analgesic, Antibiotic"
+                        value="{{ medicine.category if medicine else 'General' }}"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="unit">Unit of Measure *</label>
+                    <select id="unit" name="unit" required>
+                        {% set current_unit = medicine.unit if medicine else 'Tablets' %}
+                        <option value="Tablets" {% if current_unit == 'Tablets' %}selected{% endif %}>Tablets</option>
+                        <option value="Capsules" {% if current_unit == 'Capsules' %}selected{% endif %}>Capsules</option>
+                        <option value="Syrup bottles" {% if current_unit == 'Syrup bottles' %}selected{% endif %}>Syrup bottles</option>
+                        <option value="Injections" {% if current_unit == 'Injections' %}selected{% endif %}>Injections</option>
+                        <option value="Sachets" {% if current_unit == 'Sachets' %}selected{% endif %}>Sachets (ORS/Powder)</option>
+                        <option value="Ointment tubes" {% if current_unit == 'Ointment tubes' %}selected{% endif %}>Ointment tubes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm);">
+                <div class="form-group">
+                    <label for="quantity">Current In-Stock Quantity *</label>
+                    <input 
+                        type="number" 
+                        id="quantity" 
+                        name="quantity" 
+                        min="0" 
+                        required 
+                        placeholder="e.g. 100"
+                        value="{{ medicine.quantity if medicine else '50' }}"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="min_threshold">Low Stock Warning Threshold *</label>
+                    <input 
+                        type="number" 
+                        id="min_threshold" 
+                        name="min_threshold" 
+                        min="1" 
+                        required 
+                        placeholder="e.g. 20"
+                        value="{{ medicine.min_threshold if medicine else '20' }}"
+                    >
+                    <div class="help-text">
+                        Triggers low-stock alerts when quantity reaches this number.
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: var(--space-sm); margin-top: var(--space-lg);">
+                <button type="submit" class="btn btn-primary" style="flex: 2;">
+                    {{ "💾 Save Changes" if is_edit else "✅ Add Medicine" }}
+                </button>
+                <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary" style="flex: 1; text-align: center;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

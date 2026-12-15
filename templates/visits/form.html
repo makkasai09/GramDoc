@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Record Consultation — {{ patient.name }} — GramDoc{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div style="margin-bottom: var(--space-md);">
+        <a href="{{ url_for('patients.detail', patient_id=patient.id) }}" style="color: var(--primary); text-decoration: none; font-weight: 600;">
+            &larr; Back to {{ patient.name }}'s Medical Chart
+        </a>
+    </div>
+
+    <!-- Patient Header with Allergy Banner -->
+    <div class="card" style="border-left: 4px solid var(--primary); margin-bottom: var(--space-md); padding: var(--space-md) var(--space-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+            <div>
+                <span style="font-size: 1.15rem; font-weight: 700; color: var(--primary);">
+                    {{ patient.name }}
+                </span>
+                <span style="color: var(--text-muted); font-size: 0.9rem; margin-left: var(--space-sm);">
+                    ({{ patient.age }} yrs &bull; {{ patient.gender }} &bull; Village: <strong>{{ patient.village }}</strong>)
+                </span>
+            </div>
+            <div>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">
+                    Phone: {{ patient.phone }}
+                </span>
+            </div>
+        </div>
+
+        {% if patient.has_allergy_alert() %}
+            <div style="margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--danger-light); border: 1.5px solid var(--danger-border); border-radius: var(--radius-sm); color: var(--danger); font-size: 0.9rem; font-weight: 700;">
+                🚨 ALLERGY WARNING: Known allergic reaction to {{ patient.allergies }}. Check prescribed drugs carefully!
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Consultation Form -->
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom: var(--space-lg);">
+            🩺 Record Consultation & Prescription
+        </h2>
+
+        {% if appointment %}
+            <div style="margin-bottom: var(--space-md); padding: 12px 16px; background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: var(--radius-sm); font-size: 0.9rem;">
+                📅 <strong>Linked to Appointment #{{ appointment.id }}</strong> ({{ appointment.appointment_date }} at {{ appointment.appointment_time }}) &mdash; Saving this form will automatically mark the appointment as <strong>Completed</strong>.
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% if appointment %}
+                <input type="hidden" name="appointment_id" value="{{ appointment.id }}">
+            {% endif %}
+            <!-- Visit Date & Vitals Row -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-md);">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="visit_date">Visit Date *</label>
+                    <input type="date" id="visit_date" name="visit_date" value="{{ today_date }}" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="blood_pressure">Blood Pressure</label>
+                    <input type="text" id="blood_pressure" name="blood_pressure" placeholder="e.g. 120/80">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="temperature">Temp (°F)</label>
+                    <input type="number" step="0.1" id="temperature" name="temperature" placeholder="e.g. 98.6">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" step="0.1" id="weight" name="weight" placeholder="e.g. 62.5">
+                </div>
+            </div>
+
+            <!-- Symptoms & Diagnosis -->
+            <div class="form-group">
+                <label for="symptoms">Presenting Symptoms & Complaints *</label>
+                <textarea 
+                    id="symptoms" 
+                    name="symptoms" 
+                    rows="2" 
+                    required 
+                    placeholder="e.g. Fever for 3 days, body ache, dry cough"
+                    autofocus
+                >{{ prefill_symptoms or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="diagnosis">Doctor's Diagnosis *</label>
+                <textarea 
+                    id="diagnosis" 
+                    name="diagnosis" 
+                    rows="2" 
+                    required 
+                    placeholder="e.g. Upper Respiratory Tract Infection (URTI)"
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="doctor_notes">Clinical / Lifestyle Advice (Optional)</label>
+                <textarea 
+                    id="doctor_notes" 
+                    name="doctor_notes" 
+                    rows="2" 
+                    placeholder="e.g. Warm saline gargles, plenty of fluids, review in 4 days if fever persists"
+                ></textarea>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.07); margin: var(--space-lg) 0;">
+
+            <!-- Prescriptions Section -->
+            <h3 style="font-size: 1.1rem; color: var(--primary); margin-bottom: var(--space-sm);">
+                💊 Prescribed Medicines
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-md);">
+                Type or select medicines from clinic stock. Leave unused rows blank.
+            </p>
+
+            <!-- Datalist for autocomplete suggestions from dispensary stock -->
+            <datalist id="dispensary_medicines">
+                {% for m in medicines %}
+                    <option value="{{ m.name }} (Stock: {{ m.quantity }} {{ m.unit }})"></option>
+                {% endfor %}
+            </datalist>
+
+            {% for i in range(1, 5) %}
+                <div style="background: var(--surface-2); border: 1px solid rgba(0,0,0,0.07); border-radius: var(--radius); padding: var(--space-md); margin-bottom: var(--space-sm);">
+                    <div style="font-weight: 600; font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-sm);">
+                        Medication #{{ i }}
+                    </div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-sm);">
+                        <div>
+                            <input 
+                                type="text" 
+                                name="med_name_{{ i }}" 
+                                list="dispensary_medicines" 
+                                placeholder="Medicine name (e.g. Paracetamol 500mg)"
+                            >
+                        </div>
+                        <div>
+                            <input 
+                                type="text" 
+                                name="dosage_{{ i }}" 
+                                placeholder="Dose (e.g. 1 tab twice daily)"
+                            >
+                        </div>
+                        <div>
+                            <input 
+                                type="text" 
+                                name="duration_{{ i }}" 
+                                placeholder="Duration (e.g. 5 days)"
+                            >
+                        </div>
+                    </div>
+                    <div style="margin-top: var(--space-sm);">
+                        <input 
+                            type="text" 
+                            name="instructions_{{ i }}" 
+                            placeholder="Special directions (e.g. After meals with warm water)"
+                        >
+                    </div>
+                </div>
+            {% endfor %}
+
+            <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.07); margin: var(--space-lg) 0;">
+
+            <!-- Hospital Referral Flag -->
+            <h3 style="font-size: 1.1rem; color: var(--danger); margin-bottom: var(--space-sm);">
+                🏥 Refer to Higher Hospital (Optional)
+            </h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: var(--space-md);">
+                Fill this only if the patient requires transfer to a district or tertiary hospital.
+            </p>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-md); margin-bottom: var(--space-sm);">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="hospital_name">Target Hospital Name</label>
+                    <input 
+                        type="text" 
+                        id="hospital_name" 
+                        name="hospital_name" 
+                        placeholder="e.g. District Civil Hospital / Medical College"
+                    >
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="referral_urgency">Urgency</label>
+                    <select id="referral_urgency" name="referral_urgency">
+                        <option value="Routine">Routine</option>
+                        <option value="Urgent">Urgent</option>
+                        <option value="Emergency">Emergency</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="referral_reason">Reason for Referral</label>
+                <input 
+                    type="text" 
+                    id="referral_reason" 
+                    name="referral_reason" 
+                    placeholder="e.g. Needs immediate abdominal ultrasound and surgical evaluation"
+                >
+            </div>
+
+            <div style="display: flex; gap: var(--space-md); margin-top: var(--space-lg);">
+                <button type="submit" class="btn btn-primary" style="flex: 2;">
+                    💾 Save Consultation & Prescription
+                </button>
+                <a href="{{ url_for('patients.detail', patient_id=patient.id) }}" class="btn btn-secondary" style="flex: 1; text-align: center;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

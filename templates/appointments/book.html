@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment — GramDoc{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px; margin: 0 auto;">
+    <div style="margin-bottom: var(--space-md);">
+        <a href="{{ url_for('appointments.index') }}" style="color: var(--primary); text-decoration: none; font-weight: 600;">
+            &larr; Back to Appointments Queue
+        </a>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom: 6px;">📅 Book Patient Appointment</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: var(--space-lg);">
+            Schedule an appointment first. Once the patient arrives, you can check them in and fill their medical details.
+        </p>
+
+        <form method="POST">
+            <!-- Toggle Existing vs New Patient -->
+            <div style="display: flex; gap: 10px; margin-bottom: var(--space-lg); flex-wrap: wrap;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 1.5px solid var(--primary-border); border-radius: var(--radius-sm); background: var(--primary-light); font-weight: 600;">
+                    <input type="radio" name="patient_mode" value="existing" id="modeExisting" {{ 'checked' if patients else '' }} onchange="togglePatientMode()">
+                    <span>Existing Patient ({{ patients|length }})</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 1.5px solid var(--border-color, #cbd5e1); border-radius: var(--radius-sm); font-weight: 600;">
+                    <input type="radio" name="patient_mode" value="new" id="modeNew" {{ 'checked' if not patients else '' }} onchange="togglePatientMode()">
+                    <span>➕ New Patient</span>
+                </label>
+            </div>
+
+            <!-- Existing Patient Selector with Search -->
+            <div id="existingPatientBox" class="form-group" style="{{ 'display: none;' if not patients else '' }}">
+                <label for="existingPatientSearch">Search Existing Patient (Name, Village, or Phone)</label>
+                <input
+                    type="text"
+                    id="existingPatientSearch"
+                    placeholder="🔍 Type name, village, or phone to filter existing patients..."
+                    oninput="filterExistingPatients()"
+                    style="margin-bottom: 10px;"
+                >
+                <label for="patient_id">Select Patient * <span id="patientMatchCount" style="font-weight: 500; color: var(--text-muted); font-size: 0.85rem;"></span></label>
+                <select id="patient_id" name="patient_id">
+                    <option value="">-- Choose a patient --</option>
+                    {% for p in patients %}
+                        <option value="{{ p.id }}" {{ 'selected' if preselected_patient_id == p.id else '' }}>
+                            {{ p.name }} ({{ p.age }}y / {{ p.gender }}) — {{ p.village }} &bull; {{ p.phone }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- New Patient Quick Registration -->
+            <div id="newPatientBox" style="padding: 16px; background: var(--bg-soft, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: var(--radius-sm); margin-bottom: var(--space-lg); {{ 'display: none;' if patients else '' }}">
+                <h4 style="margin-bottom: 12px; color: var(--primary);">New Patient Details</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="new_name">Full Name *</label>
+                        <input type="text" id="new_name" name="new_name" placeholder="e.g. Ramesh Kumar">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="new_phone">Phone Number *</label>
+                        <input type="text" id="new_phone" name="new_phone" placeholder="e.g. 9876543210">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="new_age">Age (Years) *</label>
+                        <input type="number" id="new_age" name="new_age" min="0" max="130" placeholder="e.g. 34">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="new_gender">Gender *</label>
+                        <select id="new_gender" name="new_gender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="new_village">Village / Area *</label>
+                        <input type="text" id="new_village" name="new_village" placeholder="e.g. Chandpur">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="new_allergies">Known Allergies</label>
+                        <input type="text" id="new_allergies" name="new_allergies" placeholder="None">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointment Date & Time -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-md);">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="appointment_date">Appointment Date *</label>
+                    <input type="date" id="appointment_date" name="appointment_date" value="{{ today_date }}" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="appointment_time">Appointment Time *</label>
+                    <input type="time" id="appointment_time" name="appointment_time" value="10:00" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="reason">Chief Complaint / Reason for Visit *</label>
+                <input type="text" id="reason" name="reason" required placeholder="e.g. Fever and headache since 2 days">
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Additional Notes (Optional)</label>
+                <textarea id="notes" name="notes" rows="2" placeholder="e.g. Morning OPD slot requested"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: var(--space-lg);">
+                <a href="{{ url_for('appointments.index') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary">📅 Confirm Appointment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function togglePatientMode() {
+    var isNew = document.getElementById("modeNew").checked;
+    document.getElementById("existingPatientBox").style.display = isNew ? "none" : "block";
+    document.getElementById("newPatientBox").style.display = isNew ? "block" : "none";
+}
+
+function filterExistingPatients() {
+    var query = (document.getElementById("existingPatientSearch").value || "").toLowerCase().trim();
+    var select = document.getElementById("patient_id");
+    var options = select.options;
+    var matches = 0;
+    var firstMatchIdx = -1;
+
+    for (var i = 1; i < options.length; i++) {
+        var text = options[i].text.toLowerCase();
+        var isMatch = !query || text.indexOf(query) !== -1;
+        options[i].style.display = isMatch ? "" : "none";
+        options[i].hidden = !isMatch;
+        if (isMatch) {
+            matches++;
+            if (firstMatchIdx === -1) firstMatchIdx = i;
+        }
+    }
+
+    var countEl = document.getElementById("patientMatchCount");
+    if (query) {
+        countEl.textContent = "(" + matches + " matching)";
+        if (matches === 1 && firstMatchIdx !== -1) {
+            select.selectedIndex = firstMatchIdx;
+        }
+    } else {
+        countEl.textContent = "";
+    }
+}
+</script>
+{% endblock %}

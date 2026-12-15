@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescription — {{ patient.name }} ({{ visit.visit_date }})</title>
+    <style>
+        :root {
+            --primary: #0d7377;
+            --primary-dark: #085255;
+            --text-main: #1a2e35;
+            --text-muted: #5e7d85;
+            --border: #d1dfe3;
+            --surface-2: #f8fafb;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            margin: 0;
+            padding: 24px;
+            color: var(--text-main);
+            background: #ffffff;
+            line-height: 1.5;
+        }
+        .rx-container {
+            max-width: 720px;
+            margin: 0 auto;
+            border: 2px solid var(--primary);
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(13, 115, 119, 0.08);
+        }
+        .clinic-header {
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+        .clinic-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--primary);
+        }
+        .doctor-sub {
+            font-size: 0.95rem;
+            margin-top: 4px;
+            color: var(--text-main);
+        }
+        .clinic-motto {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .patient-box {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 12px;
+            background: var(--surface-2);
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.92rem;
+        }
+        .rx-symbol {
+            font-size: 2rem;
+            font-family: Georgia, serif;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 12px 0 6px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            margin-bottom: 22px;
+            font-size: 0.92rem;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: var(--surface-2);
+            font-weight: 700;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .signature-line {
+            margin-top: 55px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-top: 18px;
+        }
+        .sig-box {
+            text-align: center;
+            border-top: 1.5px solid var(--text-main);
+            min-width: 210px;
+            padding-top: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .print-btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 10px 22px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(13, 115, 119, 0.25);
+            transition: background 0.15s ease;
+        }
+        .print-btn:hover {
+            background: var(--primary-dark);
+        }
+        .close-btn {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            color: var(--text-main);
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                padding: 0;
+                background: #ffffff;
+                color: #000000;
+            }
+            .rx-container {
+                border: 1.5px solid #000000;
+                box-shadow: none;
+                border-radius: 0;
+                padding: 16px;
+                max-width: 100%;
+            }
+            .clinic-title, .rx-symbol {
+                color: #000000;
+            }
+            .clinic-header {
+                border-bottom: 1.5px solid #000000;
+            }
+            th, td {
+                border: 1px solid #444;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="max-width: 720px; margin: 0 auto 16px auto; display: flex; justify-content: space-between; align-items: center;">
+        <button onclick="window.print()" class="print-btn">🖨️ Print Prescription</button>
+        <button onclick="window.close()" class="close-btn">Close Window</button>
+    </div>
+
+    <div class="rx-container">
+        <!-- Clinic Header -->
+        <div class="clinic-header">
+            <div class="clinic-title">GramDoc Rural Health Center</div>
+            <div class="doctor-sub">
+                <strong>{% if not doctor_name.startswith('Dr.') %}Dr. {% endif %}{{ doctor_name }}</strong> &bull; {{ doctor_spec }}
+            </div>
+            <div class="clinic-motto">
+                Providing Accessible Healthcare to Rural Communities
+            </div>
+        </div>
+
+        <!-- Patient Info -->
+        <div class="patient-box">
+            <div>
+                <div><strong>Patient:</strong> {{ patient.name }}</div>
+                <div><strong>Age / Gender:</strong> {{ patient.age }} yrs / {{ patient.gender }}</div>
+                <div><strong>Village:</strong> {{ patient.village }}</div>
+            </div>
+            <div style="text-align: right;">
+                <div><strong>Date:</strong> {{ visit.visit_date }}</div>
+                <div><strong>Phone:</strong> {{ patient.phone }}</div>
+                <div><strong>Reg ID:</strong> #{{ patient.id }}</div>
+            </div>
+        </div>
+
+        <!-- Vitals & Clinical Summary -->
+        <div style="font-size: 0.92rem; margin-bottom: 10px;">
+            <strong>Vitals:</strong> {{ visit.vitals_summary() }}
+        </div>
+        <div style="font-size: 0.92rem; margin-bottom: 14px;">
+            <strong>Diagnosis:</strong> {{ visit.diagnosis }}
+        </div>
+
+        <!-- Rx Symbol -->
+        <div class="rx-symbol">℞</div>
+
+        <!-- Medicines Table -->
+        {% if visit.prescriptions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 6%;">#</th>
+                        <th style="width: 38%;">Medicine</th>
+                        <th style="width: 24%;">Dosage</th>
+                        <th style="width: 16%;">Duration</th>
+                        <th style="width: 16%;">Instructions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rx in visit.prescriptions %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><strong>{{ rx.medicine_name }}</strong></td>
+                            <td>{{ rx.dosage }}</td>
+                            <td>{{ rx.duration }}</td>
+                            <td style="color: var(--text-muted);">{{ rx.instructions or '-' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="font-style: italic; color: var(--text-muted);">No oral medications prescribed during this visit.</p>
+        {% endif %}
+
+        {% if visit.doctor_notes %}
+            <div style="font-size: 0.88rem; margin-top: 14px; border: 1px dashed var(--border); background: var(--surface-2); padding: 10px 14px; border-radius: 6px;">
+                <strong>Advice / Notes:</strong> {{ visit.doctor_notes }}
+            </div>
+        {% endif %}
+
+        <!-- Signature Footer -->
+        <div class="signature-line">
+            <div style="font-size: 0.78rem; color: var(--text-muted);">
+                Generated by GramDoc &bull; Valid with Doctor's signature
+            </div>
+            <div class="sig-box">
+                Doctor's Signature & Stamp
+            </div>
+        </div>
+    </div>
+</body>
+</html>

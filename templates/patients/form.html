@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ "Edit Patient Details" if is_edit else "Register New Patient" }} — GramDoc
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 0 auto;">
+    <div style="margin-bottom: var(--space-md);">
+        <a href="{{ url_for('patients.index') }}" style="color: var(--primary); text-decoration: none; font-weight: 600;">
+            &larr; Back to Patient Directory
+        </a>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">
+            {{ "✏️ Edit Patient Details" if is_edit else "➕ Register New Patient" }}
+        </h2>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="name">Patient Full Name *</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    required 
+                    placeholder="e.g. Ramesh Patel"
+                    value="{{ patient.name if patient else '' }}"
+                    autofocus
+                >
+            </div>
+
+            <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                <div class="form-group">
+                    <label for="age">Age (in years) *</label>
+                    <input 
+                        type="number" 
+                        id="age" 
+                        name="age" 
+                        min="0" 
+                        max="130" 
+                        required 
+                        placeholder="e.g. 45"
+                        value="{{ patient.age if patient else '' }}"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender *</label>
+                    <select id="gender" name="gender" required>
+                        <option value="Male" {% if patient and patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if patient and patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                        <option value="Other" {% if patient and patient.gender == 'Other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                <div class="form-group">
+                    <label for="village">Village / Town *</label>
+                    <input 
+                        type="text" 
+                        id="village" 
+                        name="village" 
+                        required 
+                        placeholder="e.g. Sundarpur"
+                        value="{{ patient.village if patient else '' }}"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Contact Phone Number *</label>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone" 
+                        required 
+                        placeholder="e.g. 9876543210"
+                        value="{{ patient.phone if patient else '' }}"
+                    >
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid rgba(0,0,0,0.07); margin: var(--space-lg) 0;">
+
+            <h3 style="font-size: 1.05rem; margin-bottom: var(--space-md); color: var(--primary);">
+                Medical Background
+            </h3>
+
+            <div class="form-group">
+                <label for="allergies">Known Drug / Food Allergies</label>
+                <input 
+                    type="text" 
+                    id="allergies" 
+                    name="allergies" 
+                    placeholder="e.g. Penicillin, Sulfa, Aspirin (or 'None')"
+                    value="{{ patient.allergies if patient else 'None' }}"
+                >
+                <div class="help-text">
+                    ⚠️ If recorded, a prominent warning alert will appear on every consultation screen for this patient.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="chronic_conditions">Chronic Illnesses / Ongoing Conditions</label>
+                <input 
+                    type="text" 
+                    id="chronic_conditions" 
+                    name="chronic_conditions" 
+                    placeholder="e.g. Hypertension, Type 2 Diabetes, Asthma (or 'None')"
+                    value="{{ patient.chronic_conditions if patient else 'None' }}"
+                >
+            </div>
+
+            <div style="display: flex; gap: var(--space-md); margin-top: var(--space-lg);">
+                <button type="submit" class="btn btn-primary" style="flex: 2;">
+                    {{ "💾 Save Changes" if is_edit else "✅ Complete Registration" }}
+                </button>
+                <a href="{{ url_for('patients.index') }}" class="btn btn-secondary" style="flex: 1; text-align: center;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
